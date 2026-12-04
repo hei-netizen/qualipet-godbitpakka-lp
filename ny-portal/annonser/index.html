@@ -315,8 +315,8 @@ button:active,.copy:active,.btn:active,.tile:active{transform:scale(.97)}
   <div class="adminlinje" id="adminlinje" hidden><span><b>Admin-visning.</b> Du ser portalen slik kunden ser den, pluss skjulte annonser. Det du godkjenner her, sendes ikke til Make.</span><a href="#" id="loggut">Logg ut</a></div>
   <p id="tomt" class="lead" hidden>Nye annonser kommer her snart.</p>
   <div id="seksjoner"></div>
-  <section id="sec-nei" style="padding-top:20px" hidden><h2>Ikke godkjent</h2><div class="adgrid" id="g-nei"></div></section>
-  <section id="sec-ok" style="padding-top:20px" hidden><h2>Godkjent</h2><div class="adgrid" id="g-ok"></div></section>
+  <section id="sec-ok" style="padding-top:44px" hidden><details><summary style="cursor:pointer;font-size:20px;font-weight:700;padding:14px 0;border-top:1px solid #ddd">Godkjent av dere <span id="ok-antall"></span> <span style="font-size:15px;font-weight:500;color:var(--muted)">· trykk for å se</span></summary><p style="margin:4px 0 14px;color:var(--muted)">Annonser dere har godkjent.</p><div class="adgrid" id="g-ok"></div></details></section>
+  <section id="sec-nei" style="padding-top:12px" hidden><details><summary style="cursor:pointer;font-size:20px;font-weight:700;padding:14px 0;border-top:1px solid #ddd">Ikke godkjent av dere <span id="nei-antall"></span> <span style="font-size:15px;font-weight:500;color:var(--muted)">· trykk for å se</span></summary><p style="margin:4px 0 14px;color:var(--muted)">Annonser dere har sagt nei til.</p><div class="adgrid" id="g-nei"></div></details></section>
 </div>
 <link rel="preconnect" href="https://wzgjpwzyazmchipikotp.supabase.co" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -346,10 +346,12 @@ function kort(a){const el=document.createElement(a.type==='video'?'div':'figure'
  f.onsubmit=e=>{e.preventDefault();const v=t.value.trim();if(!v){t.focus();return}f.hidden=true;lagre(a,'ikke_godkjent',v)};
  return el}
 const LIVE={live:['Live nå','#1f7a3d','#e5f4ea'],pauset:['Pauset','#6b6b6b','#eee'],til_godkjenning:['Hos Meta for godkjenning','#8a5a00','#fdf1d8'],avvist_av_meta:['Avvist av Meta','#a12a2a','#fbe4e4',1],ikke_publisert:['Ikke publisert ennå','#6b6b6b','#eee',1]};
-function liveMerke(a,el){el.querySelectorAll('.live-chip').forEach(x=>x.remove());const v=LIVE[a.live_status];
- if(!v||!a.live_sjekket)return;if((v[3]||a.status!=='godkjent')&&!admin)return;
+function liveMerke(a,el){el.querySelectorAll('.live-chip').forEach(x=>x.remove());let v=LIVE[a.live_status];
+ /* «Går nå på Meta»-seksjonen: alltid live-merke, også før kunden har godkjent (Jona 03.12.2026) */
+ const gaar=/^Går nå/i.test(a.seksjon||'')&&a.status!=='ikke_godkjent';if(gaar&&a.live_status!=='pauset')v=LIVE.live;
+ if(!v||(!a.live_sjekket&&!gaar))return;if((v[3]||a.status!=='godkjent')&&!admin&&!gaar)return;
  const c=document.createElement('span');c.className='chip live-chip';c.textContent=v[0];c.style.cssText='color:'+v[1]+';background:'+v[2]+';border-color:transparent';
- c.title='Sjekket mot Meta '+new Date(a.live_sjekket).toLocaleDateString('nb-NO');el.querySelector('.chip').after(c)}
+ c.title=a.live_sjekket?'Sjekket mot Meta '+new Date(a.live_sjekket).toLocaleDateString('nb-NO'):'Går på Meta nå';el.querySelector('.chip').after(c)}
 function plasser(a,el){const c=el.querySelector('.chip'),k=el.querySelector('.ad-kommentar'),act=el.querySelector('.ad-act'),nei=el.querySelector('.nei');
  if(a.status==='godkjent'){c.textContent='Godkjent';c.className='chip ok';act.hidden=true;k.hidden=true;$('g-ok').appendChild(el)}
  else if(a.status==='ikke_godkjent'){c.textContent='Ikke godkjent';c.className='chip';act.hidden=false;k.hidden=false;k.innerHTML='<b>Ønsket endring:</b> '+esc(a.kommentar);nei.textContent='Endre ønske';$('g-nei').appendChild(el)}
@@ -357,7 +359,8 @@ function plasser(a,el){const c=el.querySelector('.chip'),k=el.querySelector('.ad
  liveMerke(a,el);
  el.classList.toggle('bred',el.classList.contains('vidrow')&&el.parentNode!==hjem.get(a.id))}
 function tell(){document.querySelectorAll('#seksjoner section').forEach(s=>{s.hidden=!s.querySelector('.ad');s.querySelectorAll('[data-del]').forEach(d=>{const g=d.nextElementSibling;g.hidden=!g.children.length;d.hidden=g.hidden||d.dataset.dobbel==='1'})});
- $('sec-nei').hidden=!$('g-nei').children.length;$('sec-ok').hidden=!$('g-ok').children.length;
+ $('sec-nei').hidden=!$('g-nei').children.length;if($('nei-antall'))$('nei-antall').textContent='('+$('g-nei').children.length+')';if($('ok-antall'))$('ok-antall').textContent='('+$('g-ok').children.length+')';
+ const harNye=ads.some(a=>a.status==='forslag'&&(a.synlig||admin));$('tomt').hidden=harNye;$('tomt').textContent=ads.some(a=>a.synlig&&a.status!=='forslag')?'Ingen nye annonser til godkjenning akkurat nå. Det dere har svart på, ligger nederst.':'Nye annonser kommer her snart.';$('sec-ok').hidden=!$('g-ok').children.length;
  const b=document.querySelector('.pnav a.on .badge'),n=ads.filter(a=>a.synlig&&a.status==='forslag').length;if(b){b.textContent=n;b.hidden=!n}}
 async function lagre(a,status,kommentar){const forrige={status:a.status,kommentar:a.kommentar};a.status=status;a.kommentar=kommentar||null;plasser(a,document.querySelector('[data-id="'+a.id+'"]'));tell();
  const{error}=await SB.from('annonser').update({status,kommentar:kommentar||null}).eq('id',a.id);
@@ -379,7 +382,7 @@ async function last(session){$('logginn').hidden=true;
    s.innerHTML='<h2>'+esc(n)+'</h2><h3 data-del style="margin:22px 0 0">Video</h3><div class="g-video"></div><h3 data-del style="margin:26px 0 0">Bildeannonser</h3><div class="adgrid g-bilde"></div>';rot.appendChild(s);sek[n]=s}
   hjem.set(a.id,sek[n].querySelector(a.type==='video'?'.g-video':'.g-bilde'));plasser(a,kort(a))});
  Object.entries(sek).forEach(([n,x])=>x.querySelectorAll('[data-del]').forEach(d=>{if(d.textContent.trim()===n.trim())d.dataset.dobbel='1'}));
- $('tomt').hidden=ads.some(a=>a.synlig);$('adminlinje').hidden=!admin;$('laster').hidden=true;$('innhold').hidden=false;tell()}
+ $('adminlinje').hidden=!admin;$('laster').hidden=true;$('innhold').hidden=false;tell()}
 $('loggut').onclick=async e=>{e.preventDefault();await SB.auth.signOut();try{localStorage.removeItem(NOKKEL)}catch(x){}location.reload()};
 document.addEventListener('click',e=>{const i=e.target.closest('.ad img');if(!i)return;
  const z=document.createElement('div');z.className='zoom';z.setAttribute('role','dialog');z.setAttribute('aria-modal','true');
