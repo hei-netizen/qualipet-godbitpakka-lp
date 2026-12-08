@@ -321,7 +321,7 @@ button:active,.copy:active,.btn:active,.tile:active{transform:scale(.97)}
 <link rel="preconnect" href="https://wzgjpwzyazmchipikotp.supabase.co" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-(()=>{const SB=supabase.createClient('https://wzgjpwzyazmchipikotp.supabase.co','sb_publishable_Q6iWDRC3wtLHEx5gOmQ22w_lIZ45GDX'),SLUG='qualipet',SALT='dcbf84364bfa372d90002c44fee7ea30',BRO='https://wzgjpwzyazmchipikotp.supabase.co/functions/v1/portal-innlogging',BEDRIFT='QualiPet AS',HOOK='https://hook.eu1.make.com/1arekwfeky6chrxvuop8iiuwwf0gi5bg',NI_SEKSTEN=false;
+(()=>{const SB=supabase.createClient('https://wzgjpwzyazmchipikotp.supabase.co','sb_publishable_Q6iWDRC3wtLHEx5gOmQ22w_lIZ45GDX'),SLUG='qualipet',SALT='dcbf84364bfa372d90002c44fee7ea30',BRO='https://wzgjpwzyazmchipikotp.supabase.co/functions/v1/portal-innlogging',BEDRIFT='QualiPet AS',HOOK='https://hook.eu1.make.com/1arekwfeky6chrxvuop8iiuwwf0gi5bg',NI_SEKSTEN=false,EN_FORST=[];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
 let ads=[],url={},admin=false;const hjem=new Map();
@@ -336,8 +336,8 @@ function kort(a){const el=document.createElement(a.type==='video'?'div':'figure'
   el.innerHTML='<video controls playsinline preload="none" poster="'+esc(url[a.poster]||'')+'" src="'+esc(url[a.fil_sti])+'"></video><div><div class="ad-meta" style="padding:0 0 4px"><h3 style="margin:0">'+tittel(esc(a.navn))+'</h3><span class="chip">Forslag</span>'+skjult+'</div>'+(tekst?'<p style="margin:8px 0 0;color:var(--muted);font-size:15px">'+tekst+'</p>':'')+KNAPPER.replace('class="ad-kommentar"','class="ad-kommentar" style="margin:10px 0 0"').replace('class="ad-act"','class="ad-act" style="padding:8px 0 0"').replace('class="ad-endre"','class="ad-endre" style="padding:8px 0 0"')+'</div>';
  }else{el.className='ad';el.style.margin='0';
   const alle=[a.fil_sti,...a.filer].filter(Boolean),sq=alle.find(f=>/_1x1\./.test(f)),hoy=alle.find(f=>/_9x16\./.test(f)),bytt=sq&&hoy;
-  const forst=bytt?(NI_SEKSTEN?hoy:sq):a.fil_sti,l=bytt?lenker({...a,filer:a.filer.filter(f=>f!==sq&&f!==hoy)}):lenker(a);
-  const fmtk=bytt?'<div class="fmt">'+(NI_SEKSTEN?'<button type="button" class="on" data-f="'+esc(hoy)+'">9:16 Story</button><button type="button" data-f="'+esc(sq)+'">1:1 Feed</button>':'<button type="button" class="on" data-f="'+esc(sq)+'">1:1 Feed</button><button type="button" data-f="'+esc(hoy)+'">9:16 Story</button>')+'</div>':'';
+  const ni=NI_SEKSTEN&&!EN_FORST.includes(a.nokkel),forst=bytt?(ni?hoy:sq):a.fil_sti,l=bytt?lenker({...a,filer:a.filer.filter(f=>f!==sq&&f!==hoy)}):lenker(a);
+  const fmtk=bytt?'<div class="fmt">'+(ni?'<button type="button" class="on" data-f="'+esc(hoy)+'">9:16 Story</button><button type="button" data-f="'+esc(sq)+'">1:1 Feed</button>':'<button type="button" class="on" data-f="'+esc(sq)+'">1:1 Feed</button><button type="button" data-f="'+esc(hoy)+'">9:16 Story</button>')+'</div>':'';
   el.innerHTML='<img src="'+esc(url[forst])+'" alt="'+esc(a.navn.replace(/\s*\(ny versjon\)$/,''))+'" loading="lazy">'+fmtk+'<div class="ad-meta"><b>'+tittel(esc(a.navn),true)+'</b><span class="chip">Forslag</span>'+skjult+'</div>'+(a.beskrivelse?'<p style="margin:0 14px 4px;font-size:13px;color:var(--muted)">'+esc(a.beskrivelse)+'</p>':'')+(l.length?'<p style="margin:0 14px 4px;font-size:13px">'+l.join(' · ')+'</p>':'')+KNAPPER;
   el.querySelectorAll('.fmt button').forEach(k=>k.onclick=()=>{el.querySelector('img').src=url[k.dataset.f];el.querySelectorAll('.fmt button').forEach(x=>x.classList.toggle('on',x===k))})}
  const f=el.querySelector('.ad-endre'),t=f.querySelector('textarea');
