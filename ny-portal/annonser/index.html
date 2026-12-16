@@ -336,9 +336,9 @@ function karusell(el){const s=el.querySelector('.kar-spor'),n=s.children.length,
  s.addEventListener('scroll',()=>{const x=Math.round(s.scrollLeft/(s.clientWidth||1));if(mal!==null){if(x===mal)mal=null;return}if(x!==cur){cur=x;vis()}},{passive:true});vis()}
 function kort(a){const el=document.createElement(a.type==='video'?'div':'figure');el.dataset.id=a.id;el.dataset.navn=a.navn;
  const skjult=a.synlig?'':' <span class="chip skjult-chip">Skjult for kunden</span>';
- if(a.type==='video'){el.className='vidrow ad';el.style.cssText='border:0;background:none';
+ if(a.type==='video'){el.className='ad';el.style.margin='0'; /* video som kort i rutenett, side om side (Jona 16.12.2026) */
   const tekst=[a.beskrivelse,...lenker(a)].filter(Boolean).map((t,i)=>i===0&&a.beskrivelse?esc(t):t).join(' · ');
-  el.innerHTML='<video controls playsinline preload="none" poster="'+esc(url[a.poster]||'')+'" src="'+esc(url[a.fil_sti])+'"></video><div><div class="ad-meta" style="padding:0 0 4px"><h3 style="margin:0">'+tittel(esc(a.navn))+'</h3><span class="chip">Forslag</span>'+skjult+'</div>'+(tekst?'<p style="margin:8px 0 0;color:var(--muted);font-size:15px">'+tekst+'</p>':'')+KNAPPER.replace('class="ad-kommentar"','class="ad-kommentar" style="margin:10px 0 0"').replace('class="ad-act"','class="ad-act" style="padding:8px 0 0"').replace('class="ad-endre"','class="ad-endre" style="padding:8px 0 0"')+'</div>';
+  el.innerHTML='<video controls playsinline preload="none" poster="'+esc(url[a.poster]||'')+'" src="'+esc(url[a.fil_sti])+'" style="display:block;width:100%;background:#000"></video><div class="ad-meta"><b>'+tittel(esc(a.navn),true)+'</b><span class="chip">Forslag</span>'+skjult+'</div>'+(tekst?'<p style="margin:0 14px 4px;font-size:13px;color:var(--muted)">'+tekst+'</p>':'')+KNAPPER;
  }else if([...new Set([a.fil_sti,...a.filer])].filter(f=>f&&/_kort\d+_/.test(f)).length>1){el.className='ad';el.style.margin='0';
   const ks=[...new Set([a.fil_sti,...a.filer])].filter(f=>f&&/_kort\d+_/.test(f)).sort(),nm=esc(a.navn.replace(/\s*\(ny versjon\)$/,''));
   el.innerHTML='<div class="kar"><div class="kar-spor">'+ks.map((f,i)=>'<img src="'+esc(url[f])+'" alt="'+nm+', kort '+(i+1)+' av '+ks.length+'" loading="lazy">').join('')+'</div><button type="button" class="kar-pil kar-v" aria-label="Forrige kort" hidden>‹</button><button type="button" class="kar-pil kar-h" aria-label="Neste kort">›</button><span class="kar-teller">1 / '+ks.length+'</span><div class="kar-prikker">'+ks.map(()=>'<i></i>').join('')+'</div></div><div class="ad-meta"><b>'+tittel(esc(a.navn),true)+'</b><span class="chip">Forslag</span>'+skjult+'</div>'+(a.beskrivelse?'<p style="margin:0 14px 4px;font-size:13px;color:var(--muted)">'+esc(a.beskrivelse)+'</p>':'')+KNAPPER;
@@ -388,7 +388,7 @@ async function last(session){$('logginn').hidden=true;
  for(let i=0;i<stier.length;i+=100){const{data:s}=await SB.storage.from('annonser').createSignedUrls(stier.slice(i,i+100),6*3600);(s||[]).forEach(x=>{if(x.signedUrl)url[x.path]=x.signedUrl})}
  const rot=$('seksjoner');rot.innerHTML='';$('g-ok').innerHTML='';$('g-nei').innerHTML='';hjem.clear();const sek={};
  ads.forEach(a=>{const n=a.seksjon||'Annonser';if(!sek[n]){const s=document.createElement('section');s.style.paddingTop='20px';
-   s.innerHTML='<h2>'+esc(n)+'</h2><h3 data-del style="margin:22px 0 0">Video</h3><div class="g-video"></div><h3 data-del style="margin:26px 0 0">Bildeannonser</h3><div class="adgrid g-bilde"></div>';rot.appendChild(s);sek[n]=s}
+   s.innerHTML='<h2>'+esc(n)+'</h2><h3 data-del style="margin:22px 0 0">Video</h3><div class="adgrid g-video"></div><h3 data-del style="margin:26px 0 0">Bildeannonser</h3><div class="adgrid g-bilde"></div>';rot.appendChild(s);sek[n]=s}
   hjem.set(a.id,sek[n].querySelector(a.type==='video'?'.g-video':'.g-bilde'));plasser(a,kort(a))});
  Object.entries(sek).forEach(([n,x])=>x.querySelectorAll('[data-del]').forEach(d=>{if(d.textContent.trim()===n.trim())d.dataset.dobbel='1'}));
  $('adminlinje').hidden=!admin;$('laster').hidden=true;$('innhold').hidden=false;tell()}
